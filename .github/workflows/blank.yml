@@ -1,0 +1,26 @@
+name: Build Astro Daily
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q astro_daily_app.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+        working-directory: astro_daily
+      - run: flutter build apk --release
+        working-directory: astro_daily
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Astro Daily build ${{ github.run_number }}
+          files: astro_daily/build/app/outputs/flutter-apk/app-release.apk
